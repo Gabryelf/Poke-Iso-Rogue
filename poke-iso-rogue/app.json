@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "PokeIsoRogue",
+    "slug": "poke-iso-rogue",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "platforms": [
+      "android",
+      "ios"
+    ],
+    "android": {
+      "package": "com.gabryelf.pokeisorogue"
+    },
+    "plugins": [
+      "expo-status-bar"
+    ]
+  }
+}

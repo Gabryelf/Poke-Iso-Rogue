@@ -1,0 +1,70 @@
+import { Character, Pokemon } from '../types/game';
+
+export const CHARACTERS: Character[] = [
+  {
+    id: 'ash',
+    name: 'Эш',
+    element: 'Все типы',
+    level: 5,
+    bonus: 'Может использовать покемонов любого типа',
+    color: '#E3350D',
+  },
+  {
+    id: 'misty',
+    name: 'Мисти',
+    element: 'Вода',
+    level: 5,
+    bonus: 'Водные покемоны получают +10% к атаке',
+    color: '#1E90FF',
+  },
+  {
+    id: 'brock',
+    name: 'Брок',
+    element: 'Камень',
+    level: 5,
+    bonus: 'Каменные покемоны получают +10% к защите',
+    color: '#8B4513',
+  },
+];
+
+export const INITIAL_POKEMON: Pokemon[] = [
+  {
+    id: 'pikachu',
+    name: 'Пикачу',
+    type: 'Электрический',
+    level: 5,
+    attack: 55,
+    energy: 100,
+    color: '#FFD700',
+    rarity: 'common',
+    evolutionStars: 2,
+    mood: 80,
+    skills: ['Удар молнии', 'Быстрая атака'],
+  },
+  {
+    id: 'bulbasaur',
+    name: 'Бульбазавр',
+    type: 'Травяной',
+    level: 5,
+    attack: 49,
+    energy: 100,
+    color: '#3CB371',
+    rarity: 'common',
+    evolutionStars: 1,
+    mood: 75,
+    skills: ['Хлыст лозы', 'Семя-бомба'],
+  },
+  {
+    id: 'charmander',
+    name: 'Чармандер',
+    type: 'Огненный',
+    level: 5,
+    attack: 52,
+    energy: 100,
+    color: '#FF6347',
+    rarity: 'common',
+    evolutionStars: 1,
+    mood: 85,
+    skills: ['Огненный коготь', 'Дымовая завеса'],
+  },
+];
