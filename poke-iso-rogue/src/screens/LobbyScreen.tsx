@@ -1,42 +1,53 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+import React from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ScrollView,
+  StyleSheet,
+  Image,
+  Dimensions,
+} from 'react-native';
 import { useGame } from '../context/GameContext';
 import { CHARACTERS } from '../data/mockData';
 import { CharacterCard } from '../components/CharacterCard';
 import { PokemonCard } from '../components/PokemonCard';
+import { LobbyTab } from '../types/game';
 
-type Tab = 'character' | 'collection' | 'pokedex';
+const { width: SCREEN_W } = Dimensions.get('window');
+const TAB_ICON = 32;
+
+// Иконки вкладок. Файлы должны лежать в:
+//   assets/ui/tabs/character.png
+//   assets/ui/tabs/collection.png
+//   assets/ui/tabs/inventory.png
+//   assets/ui/tabs/pokedex.png
+// Пока (0.0.2b) используются цветные заглушки, если файлы не найдены.
+const TAB_ICONS: Record<LobbyTab, any> = {
+  character:  require('../../assets/ui/tabs/character.png'),
+  collection: require('../../assets/ui/tabs/collection.png'),
+  inventory:  require('../../assets/ui/tabs/inventory.png'),
+  pokedex:    require('../../assets/ui/tabs/pokedex.png'),
+};
+
+const TAB_LABELS: Record<LobbyTab, string> = {
+  character:  'Герой',
+  collection: 'Коллекция',
+  inventory:  'Рюкзак',
+  pokedex:    'Покедекс',
+};
 
 export function LobbyScreen() {
-  const { state, selectCharacter, addToTeam, removeFromTeam, startBattle } = useGame();
-  const [tab, setTab] = useState<Tab>('character');
+  const { state, selectCharacter, addToTeam, removeFromTeam, startBattle, setLobbyTab } = useGame();
 
   const selectedPokemonIds = state.team
     .filter(s => s.pokemonId !== null)
     .map(s => s.pokemonId!);
 
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Поке-Рогалик</Text>
-
-      {/* Панель вкладок */}
-      <View style={styles.tabs}>
-        {(['character', 'collection', 'pokedex'] as Tab[]).map(t => (
-          <TouchableOpacity
-            key={t}
-            style={[styles.tab, tab === t && styles.activeTab]}
-            onPress={() => setTab(t)}
-          >
-            <Text style={[styles.tabText, tab === t && styles.activeTabText]}>
-              {t === 'character' ? 'Персонаж' : t === 'collection' ? 'Коллекция' : 'Покедекс'}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      <ScrollView style={styles.content}>
-        {/* Вкладка 1: Выбор персонажа */}
-        {tab === 'character' && (
+  const renderTab = () => {
+    switch (state.lobbyTab) {
+      case 'character':
+        return (
           <View>
             <Text style={styles.sectionTitle}>Выбери тренера</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -52,7 +63,7 @@ export function LobbyScreen() {
 
             <Text style={styles.sectionTitle}>Твоя команда (макс. 6)</Text>
             <Text style={styles.hint}>
-              Выбрано покемонов: {selectedPokemonIds.length}/6
+              Выбрано: {selectedPokemonIds.length}/6. Порядок выбора = позиция спутника вокруг героя.
             </Text>
             {state.collection.map(p => (
               <PokemonCard
@@ -60,19 +71,16 @@ export function LobbyScreen() {
                 pokemon={p}
                 inTeam={selectedPokemonIds.includes(p.id)}
                 onPress={() => {
-                  if (selectedPokemonIds.includes(p.id)) {
-                    removeFromTeam(p.id);
-                  } else {
-                    addToTeam(p.id);
-                  }
+                  if (selectedPokemonIds.includes(p.id)) removeFromTeam(p.id);
+                  else addToTeam(p.id);
                 }}
               />
             ))}
           </View>
-        )}
+        );
 
-        {/* Вкладка 2: Коллекция */}
-        {tab === 'collection' && (
+      case 'collection':
+        return (
           <View>
             <Text style={styles.sectionTitle}>Открытые покемоны</Text>
             {state.collection.map(p => (
@@ -92,17 +100,57 @@ export function LobbyScreen() {
               </View>
             ))}
           </View>
-        )}
+        );
 
-        {/* Вкладка 3: Покедекс (заглушка) */}
-        {tab === 'pokedex' && (
+      case 'inventory':
+        return (
+          <View>
+            <Text style={styles.sectionTitle}>Рюкзак</Text>
+            <Text style={styles.hint}>
+              В версии 0.0.2b — заглушка. Здесь будут: общий рюкзак, склад покемонов,
+              камни эволюции, значки тренера.
+            </Text>
+            <View style={styles.placeholderBox}>
+              <Text style={styles.placeholderText}>Предметы появятся в следующих версиях</Text>
+            </View>
+          </View>
+        );
+
+      case 'pokedex':
+        return (
           <View>
             <Text style={styles.sectionTitle}>Покедекс</Text>
             <Text style={styles.hint}>
-              В версии 0.0.1 здесь заглушка. Карта, вики, задания, магазин и достижения появятся позже.
+              В версии 0.0.2b — заглушка. Здесь будут: карта локаций, вики покемонов,
+              журнал заданий, магазин, достижения.
             </Text>
+            <View style={styles.placeholderBox}>
+              <Text style={styles.placeholderText}>Карта локаций</Text>
+            </View>
+            <View style={styles.placeholderBox}>
+              <Text style={styles.placeholderText}>Вики покемонов</Text>
+            </View>
+            <View style={styles.placeholderBox}>
+              <Text style={styles.placeholderText}>Журнал заданий</Text>
+            </View>
+            <View style={styles.placeholderBox}>
+              <Text style={styles.placeholderText}>Магазин</Text>
+            </View>
+            <View style={styles.placeholderBox}>
+              <Text style={styles.placeholderText}>Достижения</Text>
+            </View>
           </View>
-        )}
+        );
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Поке-Рогалик</Text>
+
+      {/* Контент вкладки */}
+      <ScrollView style={styles.content}>
+        {renderTab()}
       </ScrollView>
 
       {/* Кнопка начала боя */}
@@ -122,18 +170,37 @@ export function LobbyScreen() {
             : 'Начать бой'}
         </Text>
       </TouchableOpacity>
+
+      {/* Нижняя панель вкладок */}
+      <View style={styles.tabBar}>
+        {(Object.keys(TAB_LABELS) as LobbyTab[]).map(t => {
+          const active = state.lobbyTab === t;
+          return (
+            <TouchableOpacity
+              key={t}
+              style={[styles.tabButton, active && styles.tabButtonActive]}
+              onPress={() => setLobbyTab(t)}
+              activeOpacity={0.7}
+            >
+              <Image
+                source={TAB_ICONS[t]}
+                style={[styles.tabIcon, !active && { opacity: 0.6 }]}
+                resizeMode="contain"
+              />
+              <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>
+                {TAB_LABELS[t]}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#1a1a2e', paddingTop: 50 },
-  title: { color: '#FFD700', fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginBottom: 16 },
-  tabs: { flexDirection: 'row', marginHorizontal: 16, marginBottom: 12 },
-  tab: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 8, backgroundColor: '#2a2a3a', marginHorizontal: 2 },
-  activeTab: { backgroundColor: '#FFD700' },
-  tabText: { color: '#aaa', fontSize: 13 },
-  activeTabText: { color: '#1a1a2e', fontWeight: 'bold' },
+  title: { color: '#FFD700', fontSize: 22, fontWeight: 'bold', textAlign: 'center', marginBottom: 8 },
   content: { flex: 1, paddingHorizontal: 16 },
   sectionTitle: { color: '#fff', fontSize: 16, fontWeight: 'bold', marginTop: 16, marginBottom: 8 },
   hint: { color: '#888', fontSize: 12, marginBottom: 8 },
@@ -142,7 +209,54 @@ const styles = StyleSheet.create({
   detailIconText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
   detailName: { color: '#fff', fontSize: 16, fontWeight: 'bold', marginBottom: 6 },
   detailRow: { color: '#ccc', fontSize: 13, marginBottom: 2 },
-  battleButton: { backgroundColor: '#FFD700', margin: 16, padding: 16, borderRadius: 12, alignItems: 'center' },
+  placeholderBox: {
+    backgroundColor: '#2a2a3a',
+    borderRadius: 10,
+    padding: 24,
+    marginBottom: 8,
+    alignItems: 'center',
+  },
+  placeholderText: { color: '#666', fontSize: 14 },
+
+  battleButton: {
+    backgroundColor: '#FFD700',
+    marginHorizontal: 16,
+    marginBottom: 8,
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
   disabledButton: { backgroundColor: '#555' },
-  battleButtonText: { color: '#1a1a2e', fontSize: 16, fontWeight: 'bold' },
+  battleButtonText: { color: '#1a1a2e', fontSize: 15, fontWeight: 'bold' },
+
+  // Нижняя панель вкладок
+  tabBar: {
+    flexDirection: 'row',
+    backgroundColor: '#0d0d1a',
+    borderTopWidth: 1,
+    borderTopColor: '#2a2a3a',
+    paddingBottom: 12,
+    paddingTop: 6,
+  },
+  tabButton: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 6,
+  },
+  tabButtonActive: {
+    // визуальный акцент на активной вкладке
+  },
+  tabIcon: {
+    width: TAB_ICON,
+    height: TAB_ICON,
+  },
+  tabLabel: {
+    color: '#888',
+    fontSize: 10,
+    marginTop: 4,
+  },
+  tabLabelActive: {
+    color: '#FFD700',
+    fontWeight: 'bold',
+  },
 });

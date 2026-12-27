@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { CharacterId, GameState, Pokemon } from '../types/game';
+import { CharacterId, GameState, LobbyTab } from '../types/game';
 import { INITIAL_POKEMON } from '../data/mockData';
 
 interface GameContextType {
@@ -9,6 +9,7 @@ interface GameContextType {
   removeFromTeam: (pokemonId: string) => void;
   startBattle: () => void;
   exitBattle: () => void;
+  setLobbyTab: (tab: LobbyTab) => void;
 }
 
 const GameContext = createContext<GameContextType | null>(null);
@@ -19,45 +20,51 @@ export function GameProvider({ children }: { children: ReactNode }) {
     team: Array(6).fill({ pokemonId: null }),
     collection: INITIAL_POKEMON,
     currentScreen: 'lobby',
+    lobbyTab: 'character',
   });
 
-  const selectCharacter = (id: CharacterId) => {
-    setState(prev => ({ ...prev, selectedCharacter: id }));
-  };
+  const selectCharacter = (id: CharacterId) =>
+    setState(p => ({ ...p, selectedCharacter: id }));
 
-  const addToTeam = (pokemonId: string) => {
-    setState(prev => {
-      // Если уже в команде — ничего не делаем
-      if (prev.team.some(s => s.pokemonId === pokemonId)) return prev;
-      const emptyIndex = prev.team.findIndex(s => s.pokemonId === null);
-      if (emptyIndex === -1) return prev;
-      const newTeam = [...prev.team];
-      newTeam[emptyIndex] = { pokemonId };
-      return { ...prev, team: newTeam };
+  const addToTeam = (pokemonId: string) =>
+    setState(p => {
+      if (p.team.some(s => s.pokemonId === pokemonId)) return p;
+      const idx = p.team.findIndex(s => s.pokemonId === null);
+      if (idx === -1) return p;
+      const team = [...p.team];
+      team[idx] = { pokemonId };
+      return { ...p, team };
     });
-  };
 
-  const removeFromTeam = (pokemonId: string) => {
-    setState(prev => ({
-      ...prev,
-      team: prev.team.map(s => (s.pokemonId === pokemonId ? { pokemonId: null } : s)),
+  const removeFromTeam = (pokemonId: string) =>
+    setState(p => ({
+      ...p,
+      team: p.team.map(s => (s.pokemonId === pokemonId ? { pokemonId: null } : s)),
     }));
-  };
 
-  const startBattle = () => {
-    const hasCharacter = state.selectedCharacter !== null;
-    const hasPokemon = state.team.some(s => s.pokemonId !== null);
-    if (hasCharacter && hasPokemon) {
-      setState(prev => ({ ...prev, currentScreen: 'battle' }));
-    }
-  };
+  const startBattle = () =>
+    setState(p => {
+      if (!p.selectedCharacter) return p;
+      if (!p.team.some(s => s.pokemonId)) return p;
+      return { ...p, currentScreen: 'battle' };
+    });
 
-  const exitBattle = () => {
-    setState(prev => ({ ...prev, currentScreen: 'lobby' }));
-  };
+  const exitBattle = () => setState(p => ({ ...p, currentScreen: 'lobby' }));
+
+  const setLobbyTab = (tab: LobbyTab) => setState(p => ({ ...p, lobbyTab: tab }));
 
   return (
-    <GameContext.Provider value={{ state, selectCharacter, addToTeam, removeFromTeam, startBattle, exitBattle }}>
+    <GameContext.Provider
+      value={{
+        state,
+        selectCharacter,
+        addToTeam,
+        removeFromTeam,
+        startBattle,
+        exitBattle,
+        setLobbyTab,
+      }}
+    >
       {children}
     </GameContext.Provider>
   );

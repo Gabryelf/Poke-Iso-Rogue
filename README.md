@@ -1,4 +1,6 @@
-
+<div align="center">
+  <img src="https://github.com/Gabryelf/Poke-Iso-Rogue/docs/logo/logo-readme.gif" width="50" style="border-radius: 50%;">
+</div>
 
 <div align="center">
 

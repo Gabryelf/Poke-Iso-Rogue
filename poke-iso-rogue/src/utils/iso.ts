@@ -1,23 +1,39 @@
-// Изометрическая проекция: мир (x, y) -> экран (sx, sy)
-// tile = 1x1, screen = ((x-y)*64, (x+y)*32)
+// Изометрическая проекция с камерой, центрированной на герое
 const TILE_W = 64;
 const TILE_H = 32;
 
-export function worldToScreen(wx: number, wy: number): { sx: number; sy: number } {
+export interface Camera {
+  cx: number; // мировая X героя
+  cy: number; // мировая Y героя
+}
+
+export function worldToScreen(
+  wx: number,
+  wy: number,
+  camera: Camera,
+  screenW: number,
+  screenH: number
+): { sx: number; sy: number } {
+  const rx = wx - camera.cx;
+  const ry = wy - camera.cy;
   return {
-    sx: (wx - wy) * TILE_W,
-    sy: (wx + wy) * TILE_H,
+    sx: (rx - ry) * (TILE_W / 2) + screenW / 2,
+    sy: (rx + ry) * (TILE_H / 2) + screenH / 2,
   };
 }
 
-// Обратное преобразование (для кликов, если понадобится)
-export function screenToWorld(sx: number, sy: number): { wx: number; wy: number } {
-  const wx = (sx / TILE_W + sy / TILE_H) / 2;
-  const wy = (sy / TILE_H - sx / TILE_W) / 2;
-  return { wx, wy };
-}
-
-// Глубина сортировки: чем больше x+y, тем "ближе" к камере
+// Глубина для сортировки (painter's algorithm)
 export function getDepth(wx: number, wy: number): number {
   return wx + wy;
 }
+
+// Позиции 6 спутников вокруг героя (гексагональные смещения в мировых координатах)
+// Порядок: право, право-низ, лево-низ, лево, лево-верх, право-верх
+export const HEX_OFFSETS: { dx: number; dy: number }[] = [
+  { dx:  1.5, dy:  0   },  // слот 0 — справа
+  { dx:  0.75, dy: 1.5 },  // слот 1 — справа-снизу
+  { dx: -0.75, dy: 1.5 },  // слот 2 — слева-снизу
+  { dx: -1.5, dy:  0   },  // слот 3 — слева
+  { dx: -0.75, dy: -1.5 }, // слот 4 — слева-сверху
+  { dx:  0.75, dy: -1.5 }, // слот 5 — справа-сверху
+];

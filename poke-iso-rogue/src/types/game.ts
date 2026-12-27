@@ -3,10 +3,10 @@ export type CharacterId = 'ash' | 'misty' | 'brock';
 export interface Character {
   id: CharacterId;
   name: string;
-  element: string;        // Специализация
+  element: string;
   level: number;
-  bonus: string;          // Описание бонуса
-  color: string;          // Цвет заглушки
+  bonus: string;
+  color: string;
 }
 
 export interface Pokemon {
@@ -16,20 +16,23 @@ export interface Pokemon {
   level: number;
   attack: number;
   energy: number;
-  color: string;          // Цвет заглушки
+  color: string;
   rarity: 'common' | 'rare' | 'epic';
-  evolutionStars: number; // 0-7
-  mood: number;           // 0-100
-  skills: string[];       // Названия навыков
+  evolutionStars: number;
+  mood: number;
+  skills: string[];
 }
 
 export interface TeamSlot {
   pokemonId: string | null;
 }
 
+export type LobbyTab = 'character' | 'collection' | 'inventory' | 'pokedex';
+
 export interface GameState {
   selectedCharacter: CharacterId | null;
-  team: TeamSlot[];                    // Максимум 6
-  collection: Pokemon[];               // Открытые покемоны
+  team: TeamSlot[];       // 6 слотов, порядок = позиция спутника
+  collection: Pokemon[];
   currentScreen: 'lobby' | 'battle';
+  lobbyTab: LobbyTab;
 }
