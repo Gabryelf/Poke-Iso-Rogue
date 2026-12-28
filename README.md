@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://github.com/Gabryelf/Poke-Iso-Rogue/docs/logo/logo-readme.gif" width="700">
+  <img src="docs/logo/logo-readme.gif" width="700">
 </div>
 
 <div align="center">
