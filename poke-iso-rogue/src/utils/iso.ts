@@ -1,5 +1,5 @@
-const TILE_W = 64;
-const TILE_H = 32;
+export const TILE_W = 64;
+export const TILE_H = 32;
 
 export interface Camera {
   cx: number;
@@ -37,12 +37,16 @@ export const HEX_OFFSETS: { dx: number; dy: number }[] = [
 
 export type Direction = 'down' | 'up' | 'left' | 'right';
 
-// Определяем направление по экранному вектору движения (dxScreen, dyScreen)
 export function directionFromScreenVector(dxScreen: number, dyScreen: number): Direction {
-  // В изометрии: движение в мировых +x,+y соответствует экрану "вниз"
-  // Но проще работать напрямую с экранным вектором:
   if (Math.abs(dxScreen) > Math.abs(dyScreen)) {
     return dxScreen > 0 ? 'right' : 'left';
   }
   return dyScreen > 0 ? 'down' : 'up';
+}
+
+// Простой детерминированный хеш для вариаций тайлов
+export function tileHash(x: number, y: number): number {
+  let h = x * 374761393 + y * 668265263;
+  h = (h ^ (h >> 13)) * 1274126177;
+  return Math.abs(h ^ (h >> 16));
 }

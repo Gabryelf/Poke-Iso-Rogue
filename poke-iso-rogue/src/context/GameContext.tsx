@@ -10,6 +10,9 @@ interface GameContextType {
   startBattle: () => void;
   exitBattle: () => void;
   setLobbyTab: (tab: LobbyTab) => void;
+  addPokeballs: (n: number) => void;
+  addKills: (n: number) => void;
+  updatePokemonEnergy: (pokemonId: string, energy: number) => void;
 }
 
 const GameContext = createContext<GameContextType | null>(null);
@@ -21,6 +24,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     collection: INITIAL_POKEMON,
     currentScreen: 'lobby',
     lobbyTab: 'character',
+    pokeballs: 0,
+    totalKills: 0,
   });
 
   const selectCharacter = (id: CharacterId) =>
@@ -50,8 +55,21 @@ export function GameProvider({ children }: { children: ReactNode }) {
     });
 
   const exitBattle = () => setState(p => ({ ...p, currentScreen: 'lobby' }));
-
   const setLobbyTab = (tab: LobbyTab) => setState(p => ({ ...p, lobbyTab: tab }));
+
+  const addPokeballs = (n: number) =>
+    setState(p => ({ ...p, pokeballs: p.pokeballs + n }));
+
+  const addKills = (n: number) =>
+    setState(p => ({ ...p, totalKills: p.totalKills + n }));
+
+  const updatePokemonEnergy = (pokemonId: string, energy: number) =>
+    setState(p => ({
+      ...p,
+      collection: p.collection.map(pk =>
+        pk.id === pokemonId ? { ...pk, energy: Math.max(0, Math.min(pk.maxEnergy, energy)) } : pk
+      ),
+    }));
 
   return (
     <GameContext.Provider
@@ -63,6 +81,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
         startBattle,
         exitBattle,
         setLobbyTab,
+        addPokeballs,
+        addKills,
+        updatePokemonEnergy,
       }}
     >
       {children}

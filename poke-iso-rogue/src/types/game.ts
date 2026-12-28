@@ -16,6 +16,7 @@ export interface Pokemon {
   level: number;
   attack: number;
   energy: number;
+  maxEnergy: number;
   color: string;
   rarity: 'common' | 'rare' | 'epic';
   evolutionStars: number;
@@ -31,8 +32,10 @@ export type LobbyTab = 'character' | 'collection' | 'inventory' | 'pokedex';
 
 export interface GameState {
   selectedCharacter: CharacterId | null;
-  team: TeamSlot[];       // 6 слотов, порядок = позиция спутника
+  team: TeamSlot[];
   collection: Pokemon[];
   currentScreen: 'lobby' | 'battle';
   lobbyTab: LobbyTab;
+  pokeballs: number;   // валюта
+  totalKills: number;  // статистика за всё время
 }
